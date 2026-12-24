@@ -1,5 +1,9 @@
 # Moscow Weather Card
 
+[![Made with ChatGPT](https://img.shields.io/badge/Made%20with-ChatGPT-10A37F?style=flat&logo=openai&logoColor=white)](https://chatgpt.com/)
+[![release](https://img.shields.io/github/v/release/Semerk/ha-MoscowWeatherCard?style=flat)](https://github.com/Semerk/ha-MoscowWeatherCard/releases)
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat)](https://hacs.xyz/)
+
 Анимированная карточка погоды для Home Assistant с панорамой Москвы в стиле пиксель-арт
 
 ## Возможности
