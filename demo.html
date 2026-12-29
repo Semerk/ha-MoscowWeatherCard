@@ -1,0 +1,207 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Москва · 2.0.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;min-height:100svh;place-items:center;background:#101320;color:#fff3dd;font:16px system-ui;--card-background-color:#1c2337;--primary-text-color:#fff3dd;--primary-color:#ffcc83}main{width:min(1100px,93vw);display:grid;grid-template-columns:1.26fr 1fr;gap:5vw;align-items:center;padding:24px 0}section{min-width:0}h1{font-size:clamp(28px,3.3vw,48px);letter-spacing:-.055em;line-height:1.1;margin:10px 0 18px}small{color:#ffd296;letter-spacing:2px;text-transform:uppercase;font-size:12px}p{font-size:14px;line-height:1.5;color:#b9c2da}button,select{background:#1b2033;color:inherit;border:1px solid #3a4056;border-radius:11px;padding:11px;font:inherit;cursor:pointer}button:hover{border-color:#ffd296}button.active{background:#ffcf8b;color:#19182b}#buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}#buttons button{text-align:left;font-size:15px}nav,label{display:flex;align-items:center;gap:8px;justify-content:space-between}input{accent-color:#ffc67e}#hour{flex:1}dialog{background:#171e30;color:#fff3dd;border:none;border-radius:20px;width:min(480px,95vw)}dialog::backdrop{background:#060815bb}#hint{min-height:42px} @media(max-width:750px){main{grid-template-columns:1fr;width:min(94vw,480px);gap:14px}h1{font-size:26px}nav{flex-wrap:wrap}#buttons{grid-template-columns:repeat(3,1fr)}#buttons button{text-align:center;padding:9px 3px;font-size:13px}}
+#events{display:grid;gap:9px;margin:15px 0;padding:14px;border:1px solid #394761;border-radius:14px;background:#151c30}#events select,#events input{min-width:0;max-width:69%;font-size:14px;padding:7px;background:#222f49;border-radius:7px;border:1px solid #43506a;color:#fff;color-scheme:dark}#events p{margin:0;font-size:13px}#events label{font-size:14px}#buttons{margin:10px 0}#buttons button{padding:8px}main{gap:3vw}@media(min-width:751px){main>section:first-child{position:sticky;top:10px;align-self:start}}@media(max-width:750px){#events{margin:5px 0}}
+#times{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}#times button{padding:7px 9px;font-size:13px;flex:1;white-space:nowrap}nav{flex-wrap:wrap}
+</style>
+<main><section><moscow-pixel-weather-card id="card"></moscow-pixel-weather-card><p id="hint">Нажми на час, чтобы увидеть погоду в это время. Свайп влево или клавиша → покажет следующий час.</p></section>
+<section><small>Home Assistant · 2.0.0</small><h1>Москва в пикселях</h1>
+<div id="events"><label>Событие<select id="festival">
+<option value="auto">По календарю</option><option value="off">Без украшений</option>
+<option value="winter">Зимние гирлянды</option><option value="eve">31 декабря · обратный отсчёт</option>
+<option value="midnight">1 января · полночь</option><option value="defender">23 февраля</option>
+<option value="spring">8 марта</option><option value="space">12 апреля · День космонавтики</option>
+<option value="victory">9 мая</option><option value="russia">12 июня</option><option value="moscow">День Москвы</option>
+</select></label>
+<label>Дата<input id="date" type="date" value="2026-07-05"></label>
+<label><input type="checkbox" id="plain"> Скрыть украшения для сравнения</label>
+<p id="note" aria-live="polite"></p></div>
+<label>Час <input id="hour" type="range" min="0" max="23" value="21"><output id="clock"></output></label>
+<div id="times"><button data-h="5">Рассвет</button><button data-h="13">День</button><button data-h="18">Час пик</button><button data-h="20">Закат</button><button data-h="23">Ночь</button></div>
+<div id="buttons"></div><nav><select id="month" aria-label="Сезон"><option value="1">Зима</option><option value="4">Весна</option><option selected value="7">Лето</option><option value="9">Осень</option></select><button id="edit">Настройки</button><label><input type="checkbox" id="lost">Нет связи</label></nav>
+<p>Данные вымышлены. В сценах грозы есть вспышки. Листай прогноз под панорамой по горизонтали. Сценарии имитируют показания Яндекса и положение солнца в разные сезоны.</p></section></main>
+<dialog id="dialog"><form method="dialog"><button>Закрыть</button></form><div id="content"></div></dialog>
+<script src="moscow-weather-card.js"></script>
+<script>
+const q=id=>document.getElementById(id),card=q('card'),dialog=q('dialog'),editor=card.constructor.getConfigElement()
+const id='weather.yandex_pogoda'
+let cfg={type:'custom:moscow-pixel-weather-card',entity:id,feels_like_entity:'sensor.feels_like',condition_entity:'sensor.condition_yandex'}
+const data=[
+ [
+  "Ясно",
+  "sunny",
+  3,
+  "clear"
+ ],
+ [
+  "Малооблачно",
+  "partlycloudy",
+  3,
+  "partly_cloudy"
+ ],
+ [
+  "Облачно с прояснениями",
+  "cloudy",
+  3,
+  "cloudy"
+ ],
+ [
+  "Пасмурно",
+  "cloudy",
+  3,
+  "overcast"
+ ],
+ [
+  "Небольшой дождь",
+  "rainy",
+  3,
+  "light_rain"
+ ],
+ [
+  "Дождь",
+  "rainy",
+  3,
+  "rain"
+ ],
+ [
+  "Сильный дождь",
+  "pouring",
+  3,
+  "heavy_rain"
+ ],
+ [
+  "Ливень",
+  "pouring",
+  3,
+  "showers"
+ ],
+ [
+  "Дождь со снегом",
+  "snowy-rainy",
+  3,
+  "sleet"
+ ],
+ [
+  "Небольшой снег",
+  "snowy",
+  3,
+  "light_snow"
+ ],
+ [
+  "Снег",
+  "snowy",
+  3,
+  "snow"
+ ],
+ [
+  "Снегопад",
+  "snowy",
+  3,
+  "snowfall"
+ ],
+ [
+  "Град",
+  "hail",
+  3,
+  "hail"
+ ],
+ [
+  "Гроза",
+  "lightning",
+  3,
+  "thunderstorm"
+ ],
+ [
+  "Гроза с дождём",
+  "lightning-rainy",
+  3,
+  "thunderstorm_with_rain"
+ ],
+ [
+  "Гроза с градом",
+  "lightning-rainy",
+  3,
+  "thunderstorm_with_hail"
+ ]
+]
+let selected=0,forecast=[]
+for(let [i,item] of data.entries()){let b=document.createElement('button');b.textContent=item[0];q('buttons').append(b);b.onclick=()=>{selected=i;update()}}
+const presets={winter:['12-22',20],eve:['12-31',23],midnight:['01-01',0],defender:['02-23',21],spring:['03-08',19],space:['04-12',21],victory:['05-09',22],russia:['06-12',23],moscow:['09-05',21]}
+const notes={eve:'Последние 15 секунд года и встреча Нового года. Повтор через 26 секунд.',midnight:'Салют в первые 15 минут года.',winter:'Нарядные ёлки и гирлянды с 15 декабря по 10 января.',space:'Ракета пролетает раз в 17 секунд.',moscow:'5–6 сентября 2026 года. В другие годы праздник может пройти в другие выходные.',victory:'Вечерний салют в тёплых тонах.',defender:'Вечерний салют в цветах триколора.',spring:'Тюльпаны и розовая подсветка.',russia:'Триколор на набережной и отражения в реке.'}
+let started=performance.now()
+function syncSeason(){
+ const m=+q('date').value.slice(5,7)
+ q('month').value=m<3||m===12?'1':m<6?'4':m<9?'7':'9'
+}
+q('festival').onchange=()=>{
+ const preset=presets[q('festival').value]
+ if(preset){
+   started=performance.now();q('date').value='2026-'+preset[0]
+   q('hour').value=preset[1];q('plain').checked=false;syncSeason()
+ }
+ update()
+}
+q('date').onchange=()=>{if(q('date').value){q('festival').value='auto';syncSeason();update()}}
+q('month').onchange=()=>{
+ q('date').value='2026-'+q('month').value.padStart(2,'0')+'-18'
+ q('festival').value='auto';update()
+}
+function update(){
+ const [year,month,day]=(q('date').value||'2026-07-05').split('-').map(Number)
+ const h=+q('hour').value,ev=q('festival').value
+ const minute=ev==='eve'&&h===23?59:ev==='midnight'&&h===0?0:25
+ const mark=Date.UTC(year,month-1,day,h-3,minute,minute===59?45:0)
+ const now=mark
+ card.now=()=>mark+(ev==='eve'&&h===23?Math.floor((performance.now()-started)%26000):0)
+ const seasonal=Math.cos((month-6.7)*Math.PI/6)
+ const latitude=55.75*Math.PI/180
+ const doy=(Date.UTC(year,month-1,day)-Date.UTC(year,0,0))/86400000
+ const declination=.409*Math.sin((doy-81)*2*Math.PI/365.25)
+ const angle=(h+minute/60-12.5)*Math.PI/12
+ const elevation=Math.asin(Math.sin(latitude)*Math.sin(declination)+Math.cos(latitude)*Math.cos(declination)*Math.cos(angle))*180/Math.PI
+ const active=ev!=='off'&&!q('plain').checked&&cfg.holidays!==false
+ if(!card.c||card.c.holidays!==active)card.setConfig({...cfg,holidays:active})
+ q('note').textContent=!active?'Праздничное оформление выключено':(notes[ev]||'Выберите дату или готовое событие. Время московское.')
+ let [label,state,wind,detail]=data[selected]
+ if(state==='sunny'&&elevation<0)state='clear-night'
+ const t=[9,10,11].includes(selected)?-8:selected===8?1:Math.round(7+14*seasonal+elevation*.10)
+ q('clock').textContent=String(h).padStart(2,'0')+':'+String(minute).padStart(2,'0')
+ Array.from(q('buttons').children).forEach((b,i)=>b.classList.toggle('active',i===selected))
+ forecast=Array.from({length:16},(_,i)=>({datetime:new Date(now+((i+1)*60-minute)*60000).toISOString(),condition:data[(selected+i+1)%16][1],yandex_condition:data[(selected+i+1)%16][3],temperature:t-i,wind_speed:i+2,precipitation_probability:[0,20,80,40,null,0][i%6],uv_index:i<4?3:0}))
+ let states={
+ [id]:{state:q('lost').checked?'unavailable':state,attributes:{temperature:t,temperature_unit:'°C',wind_speed:wind,wind_gust_speed:wind+3,uv_index:h>8&&h<18?3:0,wind_speed_unit:'m/s',forecast_hourly:forecast},last_updated:new Date(now).toISOString()},
+ 'sun.sun':{state:elevation<0?'below_horizon':'above_horizon',attributes:{elevation,azimuth:h*15-15}},
+ 'sensor.feels_like':{state:String(t-3),attributes:{unit_of_measurement:'°C'}},
+ 'sensor.condition_yandex':{state:detail||state,attributes:{}}
+ }
+ card.frames=[];card.index=0;card.poll=0;card.hass=editor.hass={states,connected:!q('lost').checked}
+
+}
+card.setConfig(cfg);update()
+q('times').onclick=e=>{
+ const v=e.target.dataset.h
+ if(!v)return
+ let hour=+v
+ if(hour===5||hour===20){
+   const [year,month,d]=q('date').value.split('-').map(Number)
+   const dec=.409*Math.sin(((Date.UTC(year,month-1,d)-Date.UTC(year,0,0))/86400000-81)*2*Math.PI/365.25)
+   const arc=Math.acos(-Math.tan(55.75*Math.PI/180)*Math.tan(dec))*12/Math.PI
+   hour=Math.round(12.5+(hour===5?-1:1)*(arc-.38)-25/60)
+ }
+ q('hour').value=hour;update()
+}
+q('hour').oninput=q('plain').onchange=q('lost').onchange=update
+setInterval(()=>{
+ if(q('festival').value==='eve'&&+q('hour').value===23){
+   q('clock').textContent=new Date(card.now()+10800000).toISOString().slice(11,19)
+ }
+},500)
+q('edit').onclick=()=>{q('content').replaceChildren(editor);editor.setConfig(cfg);dialog.showModal()}
+editor.addEventListener('config-changed',e=>{cfg=e.detail.config;card.setConfig(cfg)})
+card.addEventListener('hass-more-info',()=>{
+ const list=document.createElement('div')
+ for(const [i,f] of forecast.entries()){let line=document.createElement('p')
+ line.textContent=new Date(Date.parse(f.datetime)+10800000).toISOString().slice(11,16)+' · '+f.temperature+'° · '+data.find(row=>row[3]===f.yandex_condition)[0]+' · '+f.wind_speed+' м/с';list.append(line)}
+ q('content').replaceChildren(list);dialog.showModal()
+})
+</script></html>

@@ -1,0 +1,35 @@
+type: custom:moscow-pixel-weather-card
+entity: weather.yandex_pogoda
+city: Москва
+sun_entity: sun.sun
+# Замените примеры ID своими и уберите знак # при необходимости.
+# condition_entity: sensor.yandex_pogoda_condition_yandex
+# feels_like_entity: sensor.yandex_pogoda_feels_like_temperature
+# updated_entity: sensor.yandex_pogoda_data_update_time
+show_clock: true
+show_wind: true
+show_temperature: true
+show_condition: true
+show_feels_like: true
+dynamic_lighting: true
+moon_phases: true
+seasons: true
+holidays: true
+# city_day_date: "2026-09-05"
+stale_minutes: 180
+animations:
+  birds: true
+  cars: true
+  boats: true
+  pedestrians: true
+  ice: true
+  reflections: true
+  clouds: true
+  precipitation: true
+  lightning: true
+performance:
+  fps: 30
+  pause_when_hidden: true
+
+show_forecast: true
+pixel_font: true
